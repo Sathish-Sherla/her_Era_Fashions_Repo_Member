@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>her.Era_Fashions – Order Confirmed!</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .success-wrap {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 48px 22px 80px;
+      text-align: center;
+    }
+
+    .confetti {
+      font-size: 4rem;
+      animation: pop 0.5s ease;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    @keyframes pop {
+      0% {
+        transform: scale(0)rotate(-15deg)
+      }
+
+      80% {
+        transform: scale(1.2)rotate(3deg)
+      }
+
+      100% {
+        transform: scale(1)rotate(0)
+      }
+    }
+
+    .success-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--wine);
+      margin-bottom: 8px;
+    }
+
+    .success-sub {
+      font-size: 0.9rem;
+      color: var(--mid);
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+
+    .oi-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      padding: 3px 0;
+    }
+
+    .oi-label {
+      color: var(--mid);
+    }
+
+    .oi-val {
+      font-weight: 500;
+    }
+
+    .track-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ts-step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .ts-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .ts-dot.done {
+      background: var(--rose);
+      color: #fff;
+    }
+
+    .ts-dot.active {
+      background: var(--wine);
+      color: #fff;
+    }
+
+    .ts-dot.pending {
+      background: var(--light);
+      color: var(--mid);
+      border: 1.5px solid var(--blush);
+    }
+
+    .ts-text strong {
+      color: var(--charcoal);
+      display: block;
+      margin-bottom: 1px;
+      font-size: 0.86rem;
+    }
+
+    .ts-text span {
+      color: var(--mid);
+      font-size: 0.78rem;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <div>
+      <a class="logo" href="../index.html">her.Era<span>Fashions</span></a>
+      <div class="nav-tag">Curated Women's Fashion</div>
+    </div>
+  </nav>
+
+  <div class="success-wrap">
+
+    <div class="step-bar">
+      <div class="step done">
+        <div class="step-num">✓</div>&nbsp;Cart
+      </div>
+      <div class="step-line"></div>
+      <div class="step done">
+        <div class="step-num">✓</div>&nbsp;Address
+      </div>
+      <div class="step-line"></div>
+      <div class="step done">
+        <div class="step-num">✓</div>&nbsp;Payment
+      </div>
+      <div class="step-line"></div>
+      <div class="step done">
+        <div class="step-num">✓</div>&nbsp;Done
+      </div>
+    </div>
+
+    <span class="confetti">🎉</span>
+    <div class="success-title">Order Placed!</div>
+    <div class="success-sub" id="successSub">Thank you for shopping with her.Era_Fashions.</div>
+
+    <!-- Order Details -->
+    <div class="card" style="text-align:left;">
+      <div class="card-title">📋 Order Details</div>
+      <div id="orderDetails"></div>
+    </div>
+
+    <!-- Items -->
+    <div class="card" style="text-align:left;">
+      <div class="card-title">👗 Items Ordered</div>
+      <div id="itemsList"></div>
+    </div>
+
+    <!-- Address -->
+    <div class="card" style="text-align:left;">
+      <div class="card-title">📍 Delivery Address</div>
+      <div id="addrBlock" style="font-size:0.84rem;line-height:1.85;color:var(--charcoal);"></div>
+    </div>
+
+    <!-- Tracking -->
+    <div class="card" style="text-align:left;">
+      <div class="card-title">🚚 Order Tracking</div>
+      <div class="track-steps">
+        <div class="ts-step">
+          <div class="ts-dot done">✓</div>
+          <div class="ts-text"><strong>Order Confirmed</strong><span id="orderTime">Just now</span></div>
+        </div>
+        <div class="ts-step">
+          <div class="ts-dot active">2</div>
+          <div class="ts-text"><strong>Payment Verification</strong><span>Within 2 hours</span></div>
+        </div>
+        <div class="ts-step">
+          <div class="ts-dot pending">3</div>
+          <div class="ts-text"><strong>Packed & Dispatched</strong><span>Within 24 hours</span></div>
+        </div>
+        <div class="ts-step">
+          <div class="ts-dot pending">4</div>
+          <div class="ts-text"><strong>Out for Delivery</strong><span id="deliveryDays">3–5 business days</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="window.location.href='../index.html'" style="max-width:220px;">
+        🛍️ Continue Shopping
+      </button>
+      <!-- <button class="btn btn-ghost" id="trackOrderBtn" onclick="goTrack()">
+        📍 Track My Order
+      </button> -->
+      <button class="btn btn-ghost" onclick="window.print()">
+        🖨️ Print Receipt
+      </button>
+    </div>
+
+  </div>
+
+  <script src="../assets/config.js"></script>
+  <script>
+    let order = {};
+    try { order = JSON.parse(sessionStorage.getItem('drapehaus_order') || '{}'); } catch (e) { }
+    if (!order.orderId) window.location.href = '../index.html';
+
+    const a = order.address || {};
+    document.getElementById('successSub').innerHTML =
+      `Thank you, <strong>${a.fname || 'valued customer'}</strong>!<br>Your dresses will arrive in <strong>${a.city || 'your city'}</strong> in ${CONFIG.DELIVERY_DAYS}.`;
+    document.getElementById('orderTime').textContent = order.timestamp || 'Just now';
+    document.getElementById('deliveryDays').textContent = CONFIG.DELIVERY_DAYS;
+
+    const pmLabel = { qr: 'UPI QR Scan', upi: 'UPI ID', card: 'Card Payment', cod: 'Cash on Delivery' };
+
+    document.getElementById('orderDetails').innerHTML = `
+  <div class="oi-row"><span class="oi-label">Order ID</span><span class="oi-val">${order.orderId}</span></div>
+  <div class="oi-row"><span class="oi-label">Date & Time</span><span class="oi-val">${order.timestamp}</span></div>
+  <div class="oi-row"><span class="oi-label">Total Amount</span><span class="oi-val" style="color:var(--wine);font-weight:700;">₹${(order.total || 0).toLocaleString('en-IN')}</span></div>
+  <div class="oi-row"><span class="oi-label">Payment Method</span><span class="oi-val">${pmLabel[order.paymentMethod] || order.paymentMethod || '—'}</span></div>
+  <div class="oi-row"><span class="oi-label">Payment Screenshot</span><span class="oi-val">${order.screenshotUploaded ? '✅ Uploaded' : '—'}</span></div>
+`;
+
+    const items = order.cart || [];
+    document.getElementById('itemsList').innerHTML =
+      items.map(i => `<div class="os-item"><span>${i.name} × ${i.qty}</span><span>₹${(i.qty * i.price).toLocaleString('en-IN')}</span></div>`).join('') +
+      `<div class="os-total"><span>Total</span><span>₹${(order.total || 0).toLocaleString('en-IN')}</span></div>`;
+
+    document.getElementById('addrBlock').innerHTML = `
+  <strong>${a.fname} ${a.lname}</strong><br>
+  ${a.addr1}${a.addr2 ? '<br>' + a.addr2 : ''}<br>
+  ${a.landmark ? a.landmark + '<br>' : ''}
+  ${a.city}, ${a.state} – ${a.pin}<br>
+  📞 ${a.phone}${a.email ? '<br>✉️ ' + a.email : ''}
+  ${a.notes ? '<br><br>📝 <em>' + a.notes + '</em>' : ''}
+`;
+
+    function goTrack() {
+      // Get order details from sessionStorage
+      let order = {};
+      try { order = JSON.parse(sessionStorage.getItem('drapehaus_order') || '{}'); } catch (e) { }
+      const a = order.address || {};
+
+      // Build tracking URL with pre-filled params so user doesn't have to type
+      const params = new URLSearchParams({
+        orderId: order.orderId || '',
+        phone: a.phone || ''
+      });
+      window.location.href = 'screens/track.html?' + params.toString();
+    }
+  </script>
+</body>
+
+</html>

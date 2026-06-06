@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>her.Era_Fashions</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5/dist/photoswipe.css" />
+  <style>
+    /* ── NAV BRAND ── */
+    .nav-left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .brand-logo {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--wine) 0%, var(--rose) 55%, var(--blush) 100%);
+      color: var(--white);
+      padding: 10px 0 9px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 5vw, 3.2rem);
+      font-weight: 400;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .hero p {
+      font-size: 1rem;
+      opacity: .85;
+      font-weight: 300;
+      position: relative;
+    }
+
+    /* ── FILTERS ── */
+    .filter-bar {
+      display: flex;
+      gap: 9px;
+      padding: 20px 48px 0;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      background: var(--white);
+      border: 1.5px solid var(--light);
+      color: var(--charcoal);
+      border-radius: 20px;
+      padding: 5px 16px;
+      font-size: 0.81rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .filter-chip.active,
+    .filter-chip:hover {
+      background: var(--wine);
+      color: var(--white);
+      border-color: var(--wine);
+    }
+
+    /* ── GRID ── */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+      gap: 24px;
+      padding: 18px 48px 70px;
+    }
+
+    /* ── PRODUCT CARD ── */
+    .product-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s, box-shadow 0.25s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 56px rgba(42, 42, 42, 0.14);
+    }
+
+    .product-img {
+      width: 100%;
+      height: 238px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .badge-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--rose);
+      color: var(--white);
+      font-size: 0.67rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .sold-tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #e74c3c;
+      color: var(--white);
+      font-size: 0.67rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .product-info {
+      padding: 17px 19px 19px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.08rem;
+      margin-bottom: 4px;
+    }
+
+    .product-desc {
+      font-size: 0.79rem;
+      color: var(--mid);
+      margin-bottom: 11px;
+      flex: 1;
+      line-height: 1.55;
+    }
+
+    .product-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 13px;
+    }
+
+    .product-price {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .old-price {
+      text-decoration: line-through;
+      color: #999;
+      font-size: 0.9rem;
+    }
+
+    .new-price {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--wine);
+    }
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .add-tag {
+      font-size: 0.73rem;
+      color: var(--rose);
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .add-tag.show {
+      opacity: 1;
+    }
+
+    .out-card {
+      opacity: 0.6;
+    }
+
+    .out-card .qty-ctrl {
+      pointer-events: none;
+      opacity: 0.4;
+    }
+
+    /* ── SIZE SELECTOR ── */
+    .size-section {
+      margin-bottom: 12px;
+    }
+
+    .size-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--mid);
+      margin-bottom: 6px;
+    }
+
+    .size-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .size-chip {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1.5px solid var(--blush);
+      background: var(--cream);
+      color: var(--wine);
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .size-chip:hover:not(.sold-out-size) {
+      background: var(--blush);
+    }
+
+    .size-chip.selected {
+      background: var(--wine);
+      color: var(--white);
+      border-color: var(--wine);
+    }
+
+    .size-chip.sold-out-size {
+      opacity: 0.38;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .size-chip .size-stock-tip {
+      font-size: 0.62rem;
+      color: var(--rose);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .size-chip.selected .size-stock-tip {
+      color: var(--blush);
+    }
+
+    .size-required-msg {
+      font-size: 0.72rem;
+      color: #e74c3c;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .size-required-msg.show {
+      display: block;
+    }
+
+    /* Swiper inside card */
+    .swiper.mySwiper {
+      width: 100%;
+      height: 100%;
+    }
+
+    .swiper-slide img {
+      width: 100%;
+      height: 238px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .swiper-pagination-bullet {
+      background: white;
+      opacity: 0.6;
+    }
+
+    .swiper-pagination-bullet-active {
+      opacity: 1;
+    }
+
+    @media(max-width:620px) {
+      .products-grid {
+        padding: 14px 16px 60px;
+        grid-template-columns: 1fr;
+      }
+
+      .filter-bar {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      background: #1f1a1c;
+      color: #f5f5f5;
+      padding: 45px 48px 25px;
+      margin-top: 30px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 30px;
+    }
+
+    .footer h3 {
+      font-family: 'Playfair Display', serif;
+      margin-bottom: 12px;
+      font-size: 1.2rem;
+      color: var(--blush);
+    }
+
+    .footer p,
+    .footer a {
+      font-size: 0.9rem;
+      color: #ddd;
+      line-height: 1.7;
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      color: var(--rose);
+    }
+
+    .footer-bottom {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+      font-size: 0.82rem;
+      color: #bbb;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 48px;
+      margin-top: 20px;
+      gap: 16px;
+    }
+
+    .section-header .section-title {
+      margin-bottom: 4px;
+    }
+
+    .track-order-btn {
+      background: var(--wine);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .track-order-btn:hover {
+      background: var(--rose);
+      transform: translateY(-2px);
+    }
+
+    @media(max-width:620px) {
+      .section-header {
+        padding: 0 16px;
+        align-items: center;
+      }
+
+      .track-order-btn {
+        padding: 9px 14px;
+        font-size: 0.82rem;
+      }
+    }
+
+    /* ── FLOATING WHATSAPP ── */
+    .whatsapp-float {
+      position: fixed;
+      width: 62px;
+      height: 62px;
+      bottom: 22px;
+      right: 22px;
+      background: #25D366;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      z-index: 9999;
+      transition: transform 0.2s ease;
+    }
+
+    .whatsapp-float:hover {
+      transform: scale(1.08);
+    }
+
+    .whatsapp-float img {
+      width: 34px;
+      height: 34px;
+    }
+
+    @media(max-width:620px) {
+      .footer {
+        padding: 38px 18px 20px;
+      }
+
+      .whatsapp-float {
+        width: 56px;
+        height: 56px;
+        bottom: 18px;
+        right: 18px;
+      }
+
+      .whatsapp-float img {
+        width: 30px;
+        height: 30px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="brand">
+      <img src="assets/images/her_era_logo_transparent.png" alt="Her Era Logo" class="brand-logo"
+        onerror="this.style.display='none'">
+      <a class="logo" href="index.html">her.Era<span>_Fashions</span></a>
+    </div>
+    <div class="nav-right">
+      <button class="cart-btn" onclick="openCart()">🛍️ Cart <span class="cart-count" id="cartCount">0</span></button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Where Fashion Meets Aura</h1>
+    <p>Handpicked silhouettes for the woman who moves the world</p>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filter-bar" id="filterBar"></div>
+
+  <!-- PRODUCTS -->
+  <div class="section-header">
+    <div>
+      <div class="section-title">New Arrivals</div>
+      <div class="section-sub">Spring / Summer Collection 2026</div>
+    </div>
+
+    <button class="track-order-btn" onclick="goToTrackOrder()">
+      📦 Track Order
+    </button>
+  </div>
+
+  <div id="productsGrid" class="products-grid">
+    <div style="grid-column:1/-1">
+      <div class="spinner-wrap">
+        <div class="spinner"></div>
+        <div class="spinner-text">Loading collection…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CART OVERLAY -->
+  <div class="overlay" id="overlay" onclick="handleOverlayClick(event)">
+    <div class="panel" id="cartPanel">
+      <div class="panel-header">
+        <div class="panel-title">Your Selection</div>
+        <button class="close-btn" onclick="closeCart()">✕</button>
+      </div>
+      <div class="panel-body" id="cartBody"></div>
+      <div class="panel-footer">
+        <div class="total-row">
+          <div class="total-label">Total</div>
+          <div class="total-amount" id="cartTotal">₹0</div>
+        </div>
+        <button class="btn btn-primary" id="proceedBtn" onclick="goToAddress()" disabled>🏠 Enter Delivery
+          Address</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/api.js"></script>
+  <script type="module">
+    import PhotoSwipeLightbox from 'https://cdn.jsdelivr.net/npm/photoswipe@5/dist/photoswipe-lightbox.esm.min.js';
+    window.initPhotoSwipe = function () {
+      document.querySelectorAll('.mySwiper').forEach(sw => {
+        const lb = new PhotoSwipeLightbox({
+          gallery: sw, children: 'a',
+          pswpModule: () => import('https://cdn.jsdelivr.net/npm/photoswipe@5/dist/photoswipe.esm.min.js')
+        });
+        lb.init();
+      });
+    };
+  </script>
+  <script>
+    // ── STATE ───────────────────────────────────────────────────────
+    let products = [];
+    let cart = {};        // key = "productId_size"  e.g. "3_M"
+    let filter = 'All';
+    // const DISCOUNT = 20;
+    const SIZES_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free Size'];
+
+    // ── HELPERS ─────────────────────────────────────────────────────
+    const fmt = n => Number(n).toLocaleString('en-IN');
+    function goToTrackOrder() {
+      window.location.href = 'screens/track.html';
+    }
+    function parseSizes(p) {
+      if (!p.sizes) return [];
+
+
+      if (Array.isArray(p.sizes)) {
+        return p.sizes;
+      }
+
+      // ✅ string (fallback)
+      return String(p.sizes).split(',').map(s => {
+        const [size, stock] = s.split(':');
+        return {
+          size: (size || '').trim(),
+          stock: parseInt(stock) || 0
+        };
+      });
+    }
+
+    // Total stock across all sizes
+    function totalStock(p) {
+      const sz = parseSizes(p);
+      if (!sz.length) return parseInt(p.stock) || 0;
+      return sz.reduce((s, x) => s + x.stock, 0);
+    }
+
+    // Currently selected size for a product
+    const selectedSizes = {};
+    function getSelectedSize(pid) { return selectedSizes[pid] || null; }
+
+    // Cart key
+    function cartKey(pid, size) { return size ? `${pid}_${size}` : `${pid}`; }
+
+    // ── LOAD ────────────────────────────────────────────────────────
+    async function loadProducts() {
+      try {
+        products = await API.getProducts();
+        console.log("products", products);
+        const cats = ['All', ...new Set(products.map(p => p.category).filter(Boolean)), 'Offers'];
+        renderFilters(cats);
+        renderProducts();
+        initUI();
+      } catch (e) {
+        document.getElementById('productsGrid').innerHTML = `
+      <div style="grid-column:1/-1">
+        <div class="error-box"><p>⚠️ Could not load products. Check your internet.<br><small>${e.message}</small></p></div>
+      </div>`;
+      }
+    }
+
+    function renderFilters(cats) {
+      document.getElementById('filterBar').innerHTML = cats.map((c, i) =>
+        `<div class="filter-chip${i === 0 ? ' active' : ''}" onclick="setFilter('${c}',this)">${c}</div>`
+      ).join('');
+    }
+
+    // ── RENDER PRODUCTS ──────────────────────────────────────────────
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid');
+      const list = products.filter(p => {
+        if (filter === 'All') return true;
+        if (filter === 'Offers') return String(p.isOffer).toLowerCase() === 'yes';
+        return p.category === filter;
+      });
+      if (!list.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--mid);">No items in this category.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => productCardHTML(p)).join('');
+    }
+
+    function productCardHTML(p) {
+      const sizes = parseSizes(p);
+      const hasSizes = sizes.length > 0;
+      const totStock = totalStock(p);
+      const out = totStock === 0;
+      const low = totStock > 0 && totStock <= 5;
+      const discount = Number(p.discount || 0);
+
+      const origPrice = discount > 0
+        ? Math.round(p.price / (1 - discount / 100))
+        : p.price;
+      // const selSize = getSelectedSize(p.id);
+      let selSize = getSelectedSize(p.id);
+
+      // ✅ Auto select if only one size (Free)
+      if (!selSize && sizes.length === 1) {
+        selSize = sizes[0].size;
+        selectedSizes[p.id] = selSize;
+      }
+
+      const stockBadge = out
+        ? `<span class="stock-badge stock-out">Sold Out</span>`
+        : low
+          ? `<span class="stock-badge stock-low">${totStock} left</span>`
+          : `<span class="stock-badge stock-ok">In Stock</span>`;
+
+      // Image swiper
+      const imgsSrc = (p.images || []);
+      const swiperHTML = imgsSrc.length
+        ? `<div class="swiper mySwiper" id="swiper-${p.id}">
+        <div class="swiper-wrapper">
+          ${imgsSrc.map(img => `
+            <div class="swiper-slide">
+              <a href="${img.trim()}" data-pswp-width="800" data-pswp-height="1000">
+                <img src="${img.trim()}" loading="lazy"/>
+              </a>
+            </div>`).join('')}
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>`
+        : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:5rem;background:${p.bg || '#FAF7F2'}">👗</div>`;
+
+      // Size chips
+      let sizesHTML = '';
+      if (hasSizes) {
+        const chips = sizes.map(s => {
+          const soldOut = s.stock === 0;
+          const isSelected = selSize === s.size;
+          const lowStock = s.stock > 0 && s.stock <= 3;
+          return `<div class="size-chip${isSelected ? ' selected' : ''}${soldOut ? ' sold-out-size' : ''}"
+        onclick="${soldOut ? '' : 'selectSize(' + p.id + ',\'' + s.size + '\',' + s.stock + ')'}" title="${soldOut ? 'Out of stock' : s.stock + ' available'}">
+        ${s.size}
+        ${lowStock && !soldOut ? `<span class="size-stock-tip">${s.stock} left</span>` : ''}
+      </div>`;
+        }).join('');
+        sizesHTML = `
+      <div class="size-section">
+        <div class="size-label">Select Size${selSize ? ` — <strong>${selSize}</strong>` : ''}</div>
+        <div class="size-chips">${chips}</div>
+        <div class="size-required-msg" id="szmsg-${p.id}">Please select a size first</div>
+      </div>`;
+      }
+
+      // Qty for selected size
+      const ck = cartKey(p.id, selSize);
+      const curQty = cart[ck]?.qty || 0;
+      const sizeObj = selSize ? sizes.find(s => s.size === selSize) : null;
+      const maxQty = hasSizes ? (sizeObj?.stock || 0) : (parseInt(p.stock) || 0);
+
+      return `
+  <div class="product-card${out ? ' out-card' : ''}" id="card-${p.id}">
+    <div class="product-img">
+      ${swiperHTML}
+      ${p.badge ? `<div class="badge-tag">${p.badge}</div>` : ''}
+      ${out ? `<div class="sold-tag">Sold Out</div>` : ''}
+    </div>
+    <div class="product-info">
+      <div class="product-name">${p.name}</div>
+      <div class="product-desc">${p.desc}</div>
+      <div class="product-meta">
+        <div class="product-price">
+          ${discount > 0 ? `
+            <span class="old-price">₹${fmt(origPrice)}</span>
+          ` : ''}
+
+          <span class="new-price">₹${fmt(p.price)}</span>
+
+          ${discount > 0 ? `
+            <span style="
+              background:#e74c3c;
+              color:white;
+              font-size:0.7rem;
+              padding:2px 8px;
+              border-radius:12px;
+              font-weight:600;
+            ">
+              ${discount}% OFF
+            </span>
+          ` : ''}
+
+        </div>
+        ${stockBadge}
+      </div>
+      ${sizesHTML}
+      <div class="qty-row">
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(${p.id},-1)" id="qm-${p.id}" ${curQty === 0 ? 'disabled' : ''}>−</button>
+          <span class="qty-num" id="qty-${p.id}">${curQty}</span>
+          <button class="qty-btn" onclick="changeQty(${p.id},+1)" id="qp-${p.id}" ${curQty >= maxQty || out ? 'disabled' : ''}>+</button>
+        </div>
+        <span class="add-tag${curQty > 0 ? ' show' : ''}" id="tag-${p.id}">Added ✓</span>
+      </div>
+    </div>
+  </div>`;
+    }
+
+    // ── SIZE SELECT ──────────────────────────────────────────────────
+    function selectSize(pid, size, stock) {
+      selectedSizes[pid] = size;
+      // Refresh just this card
+      const p = products.find(x => x.id === pid);
+      if (!p) return;
+      const card = document.getElementById(`card-${pid}`);
+      if (card) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = productCardHTML(p);
+        const newCard = tmp.firstElementChild;
+        card.replaceWith(newCard);
+        // Re-init swiper for this card
+        const sw = newCard.querySelector('.mySwiper');
+        if (sw) new Swiper(sw, { loop: true, pagination: { el: sw.querySelector('.swiper-pagination'), clickable: true } });
+      }
+    }
+
+    // ── QTY CHANGE ───────────────────────────────────────────────────
+    function changeQty(pid, delta) {
+      const p = products.find(x => x.id === pid);
+      if (!p) return;
+      const sizes = parseSizes(p);
+      const hasSizes = sizes.length > 0;
+
+      // Must have size selected if sizes exist
+      const autoSize = sizes.length === 1 ? sizes[0].size : null;
+
+      if (delta > 0 && hasSizes && !selectedSizes[pid] && !autoSize) {
+        const msg = document.getElementById(`szmsg-${pid}`);
+        if (msg) msg.classList.add('show');
+        showToast('Please select a size first', 'error');
+        return;
+      }
+      const msg2 = document.getElementById(`szmsg-${pid}`);
+      if (msg2) msg2.classList.remove('show');
+
+      const selSize = getSelectedSize(pid);
+      const ck = cartKey(pid, selSize);
+      const sizeObj = selSize ? sizes.find(s => s.size === selSize) : null;
+      const maxStock = hasSizes ? (sizeObj?.stock || 0) : (parseInt(p.stock) || 0);
+
+      const cur = cart[ck]?.qty || 0;
+      const next = Math.max(0, Math.min(maxStock, cur + delta));
+
+      if (next === 0) {
+        delete cart[ck];
+      } else {
+        cart[ck] = { ...p, qty: next, size: selSize, cartKey: ck };
+      }
+
+      document.getElementById(`qty-${pid}`).textContent = next;
+      const qm = document.getElementById(`qm-${pid}`); if (qm) qm.disabled = next === 0;
+      const qp = document.getElementById(`qp-${pid}`); if (qp) qp.disabled = next >= maxStock;
+      const tg = document.getElementById(`tag-${pid}`);
+      if (tg) next > 0 ? tg.classList.add('show') : tg.classList.remove('show');
+
+      if (delta > 0 && next === maxStock && maxStock <= 5) showToast(`Only ${maxStock} in stock — max reached!`);
+      updateCartCount();
+    }
+
+    function updateCartCount() {
+      document.getElementById('cartCount').textContent = Object.values(cart).reduce((s, i) => s + i.qty, 0);
+    }
+    function getTotal() { return Object.values(cart).reduce((s, i) => s + i.qty * i.price, 0); }
+
+    // ── CART PANEL ────────────────────────────────────────────────────
+    function openCart() { renderCart(); document.getElementById('overlay').classList.add('active'); }
+    function closeCart() { document.getElementById('overlay').classList.remove('active'); }
+    function handleOverlayClick(e) { if (e.target === document.getElementById('overlay')) closeCart(); }
+
+    function renderCart() {
+      const items = Object.values(cart);
+      const body = document.getElementById('cartBody');
+      const btn = document.getElementById('proceedBtn');
+      if (!items.length) {
+        body.innerHTML = `<div class="empty-cart"><div class="empty-icon">🛍️</div><div>Your cart is empty</div></div>`;
+        btn.disabled = true;
+        document.getElementById('cartTotal').textContent = '₹0';
+        return;
+      }
+      btn.disabled = false;
+      body.innerHTML = items.map(i => `
+    <div class="cart-item">
+      <div class="ci-info">
+        <div class="ci-name">${i.name}${i.size ? ` <span style="font-size:0.75rem;background:var(--blush);color:var(--wine);padding:1px 7px;border-radius:10px;font-weight:700;">${i.size}</span>` : ''}</div>
+        <div class="ci-unit">₹${fmt(i.price)} each</div>
+        <div class="ci-qty">
+          <button class="ci-qty-btn" onclick="cqty('${i.cartKey}',-1)">−</button>
+          <span class="ci-qty-num">${i.qty}</span>
+          <button class="ci-qty-btn" onclick="cqty('${i.cartKey}',+1)">+</button>
+        </div>
+      </div>
+      <div class="ci-subtotal">₹${fmt(i.qty * i.price)}</div>
+    </div>`).join('');
+      document.getElementById('cartTotal').textContent = '₹' + fmt(getTotal());
+    }
+
+    function cqty(ck, delta) {
+      const item = cart[ck];
+      if (!item) return;
+      const p = products.find(x => x.id === item.id);
+      const sizes = parseSizes(p);
+      const sizeObj = item.size ? sizes.find(s => s.size === item.size) : null;
+      const maxStock = sizeObj ? sizeObj.stock : (parseInt(p?.stock) || 0);
+      const cur = item.qty;
+      const next = Math.max(0, Math.min(maxStock, cur + delta));
+      if (next === 0) delete cart[ck]; else cart[ck].qty = next;
+      updateCartCount();
+      renderCart();
+      // sync card
+      const pid = item.id;
+      const card = document.getElementById(`card-${pid}`);
+      if (card && p) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = productCardHTML(p);
+        const nc = tmp.firstElementChild;
+        card.replaceWith(nc);
+        const sw = nc.querySelector('.mySwiper');
+        if (sw) new Swiper(sw, { loop: true, pagination: { el: sw.querySelector('.swiper-pagination'), clickable: true } });
+      }
+    }
+
+    function goToAddress() {
+      if (!Object.keys(cart).length) return;
+      // Save cart as array for downstream pages
+      sessionStorage.setItem('drapehaus_cart', JSON.stringify(cart));
+      window.location.href = 'screens/address.html';
+    }
+
+    // ── UI INIT ──────────────────────────────────────────────────────
+    function initUI() {
+      document.querySelectorAll('.mySwiper').forEach(sw => {
+        new Swiper(sw, { loop: true, autoplay: { delay: 3000, disableOnInteraction: false }, pagination: { el: sw.querySelector('.swiper-pagination'), clickable: true } });
+      });
+      if (window.initPhotoSwipe) window.initPhotoSwipe();
+    }
+
+    function setFilter(cat, el) {
+      filter = cat;
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderProducts();
+      initUI();
+    }
+
+    function showToast(msg, type = '') {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.className = 'toast' + (type ? ' ' + type : '');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2700);
+    }
+
+    // ── INIT ─────────────────────────────────────────────────────────
+    try { cart = JSON.parse(sessionStorage.getItem('drapehaus_cart') || '{}'); } catch (e) { cart = {}; }
+    updateCartCount();
+    loadProducts();
+  </script>
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-grid">
+
+      <div>
+        <h3>her.Era_Fashions</h3>
+        <p>
+          Elegant fashion collections crafted for modern women with timeless style and confidence.
+        </p>
+      </div>
+
+      <div>
+        <h3>Admin Details</h3>
+        <p><strong>Name:</strong> Allu Bharathi</p>
+        <p><strong>Email:</strong> herera.fashions@gmail.com</p>
+        <p><strong>Phone:</strong> +91 6300494062</p>
+      </div>
+
+      <div>
+        <h3>Developer Details</h3>
+        <p><strong>Developed By:</strong> LavishTech Studios</p>
+        <p><strong>Email:</strong> lavishtechstudios@gmail.com</p>
+
+      </div>
+
+      <div>
+        <h3>Address</h3>
+        <p>
+          her.Era_Fashions<br>
+          Chikkadapally, Hyderabad,<br>
+          Telangana, India - 500081
+        </p>
+
+        <h3 style="margin-top:18px;">Support Hours</h3>
+        <p>
+          Monday - Saturday<br>
+          9:00 AM - 8:00 PM
+        </p>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      © 2026 her.Era_Fashions. All Rights Reserved.
+    </div>
+  </footer>
+
+  <!-- FLOATING WHATSAPP -->
+  <a href="https://wa.me/916300494062?text=Hi%20her.Era_Fashions%20I%20want%20to%20know%20more%20about%20your%20collections"
+    class="whatsapp-float" target="_blank">
+    <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WhatsApp">
+  </a>
+</body>
+
+</html>

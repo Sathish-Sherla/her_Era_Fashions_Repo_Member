@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>her.Era_Fashions – Payment</title>
+
+  <link rel="stylesheet" href="../assets/style.css" />
+
+  <style>
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0 4px;
+    }
+
+    .qr-frame {
+      width: 186px;
+      height: 186px;
+      border: 3px solid var(--wine);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      box-shadow: 0 4px 24px rgba(122, 45, 59, 0.12);
+      background: var(--white);
+    }
+
+    .qr-frame svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .qr-upi {
+      font-size: 0.8rem;
+      color: var(--mid);
+      margin-top: 9px;
+    }
+
+    .qr-amount {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.95rem;
+      color: var(--wine);
+      font-weight: 700;
+      margin: 4px 0 1px;
+    }
+
+    .pm-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 12px 0 6px;
+    }
+
+    .pm-chip {
+      background: var(--cream);
+      border: 1.5px solid var(--blush);
+      border-radius: 20px;
+      padding: 5px 13px;
+      font-size: 0.79rem;
+      font-weight: 500;
+      color: var(--wine);
+      cursor: pointer;
+    }
+
+    .pm-chip.active,
+    .pm-chip:hover {
+      background: var(--blush);
+    }
+
+    .confirm-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 42, 42, 0.55);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .confirm-overlay.active {
+      display: flex;
+    }
+
+    .confirm-box {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 32px 28px;
+      max-width: 360px;
+      width: 90%;
+      text-align: center;
+    }
+
+    .confirm-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .summary-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      border: none;
+      background: none;
+      width: 100%;
+    }
+
+    .toggle-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      color: var(--wine);
+    }
+
+    .toggle-total-pill {
+      background: var(--wine);
+      color: var(--white);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-left: 10px;
+    }
+
+    .summary-body {
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 0.4s ease;
+    }
+
+    .summary-body.open {
+      max-height: 1000px;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--light);
+      font-size: 0.86rem;
+    }
+
+    .si-name {
+      font-weight: 600;
+      color: var(--charcoal);
+    }
+
+    .si-size-tag {
+      font-size: 0.68rem;
+      background: var(--blush);
+      color: var(--wine);
+      padding: 1px 7px;
+      border-radius: 10px;
+      font-weight: 700;
+      display: inline-block;
+      margin-top: 3px;
+    }
+
+    .si-qty {
+      font-size: 0.75rem;
+      color: var(--mid);
+      margin-top: 3px;
+    }
+
+    .si-price {
+      font-weight: 700;
+      color: var(--wine);
+    }
+
+    .summary-subtotals {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--light);
+    }
+
+    .subtotal-row,
+    .subtotal-grand {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+
+    .subtotal-grand {
+      margin-top: 8px;
+      font-weight: 700;
+      color: var(--wine);
+      border-top: 1px dashed var(--blush);
+      padding-top: 10px;
+    }
+
+    .addr-mini {
+      margin-top: 12px;
+      background: var(--cream);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      line-height: 1.6;
+    }
+
+    .toast {
+      all: unset;
+
+      position: fixed;
+      top: 50%;
+      left: 50%;
+
+      transform: translate(-50%, -50%);
+
+      background: #222;
+      color: #fff;
+
+      padding: 10px 16px;
+
+      border-radius: 10px;
+
+      z-index: 99999;
+
+      opacity: 0;
+
+      transition: all 0.3s ease;
+
+      font-size: 14px;
+      font-weight: 500;
+      font-family: sans-serif;
+
+      display: inline-block;
+
+      width: auto;
+      height: auto;
+
+      max-width: max-content;
+
+      white-space: nowrap;
+
+      line-height: 1.2;
+
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%);
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <div>
+      <a class="logo" href="../index.html">her.Era<span>Fashions</span></a>
+      <div class="nav-tag">Curated Women's Fashion</div>
+    </div>
+
+    <button class="btn btn-ghost btn-sm" onclick="history.back()">← Back</button>
+  </nav>
+
+  <div class="page-wrap">
+
+    <!-- PAYMENT -->
+    <div class="card">
+
+      <div class="card-title">Scan & Pay</div>
+
+      <div class="qr-box">
+        <div class="qr-frame" id="qrFrame"></div>
+
+        <div class="qr-upi" id="qrUpi"></div>
+
+        <div class="qr-amount" id="qrAmount">₹0</div>
+
+        <div style="font-size:0.74rem;color:var(--mid);">
+          Scan with PhonePe / GPay / Paytm / BHIM
+        </div>
+      </div>
+
+      <div class="pm-row" id="pmRow">
+        <div class="pm-chip active" data-mode="qr">📱 UPI QR</div>
+        <div class="pm-chip" data-mode="upi">🔗 UPI ID</div>
+        <!-- <div class="pm-chip" data-mode="card">💳 Card</div> -->
+      </div>
+
+    </div>
+    <div class="card" style="margin-top:14px;">
+
+      <div class="card-title">
+        Upload Payment Screenshot
+      </div>
+
+      <input type="file" id="paymentScreenshot" accept="image/*" style="margin-top:10px;">
+
+      <div id="uploadPreview" style="margin-top:14px;"></div>
+
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <div class="card">
+
+      <button class="summary-toggle" onclick="toggleSummary()">
+
+        <div>
+          <span class="toggle-title">Order Summary</span>
+          <span class="toggle-total-pill" id="toggleTotalPill">₹0</span>
+        </div>
+
+        <span id="toggleArrow">▼</span>
+
+      </button>
+
+      <div class="summary-body" id="summaryBody">
+
+        <div id="summaryItems"></div>
+
+        <div class="summary-subtotals" id="summarySubtotals"></div>
+
+        <div class="addr-mini" id="addrMini"></div>
+
+      </div>
+
+    </div>
+
+    <button class="btn btn-primary" id="confirmOrderBtn" onclick="placeOrder()">
+      ✅ Confirm Order
+    </button>
+
+  </div>
+
+  <!-- CONFIRM -->
+  <div class="confirm-overlay" id="confirmOverlay">
+
+    <div class="confirm-box">
+
+      <div style="font-size:2.5rem;">🛍️</div>
+
+      <h2 style="margin-top:10px;color:var(--wine);">
+        Place Your Order?
+      </h2>
+
+      <div style="margin-top:10px;font-size:0.9rem;color:var(--mid);">
+        Total:
+        <strong id="confirmTotal">₹0</strong>
+      </div>
+
+      <div class="confirm-btns">
+
+        <button class="btn btn-ghost" style="flex:1;" onclick="closeConfirm()">
+          Cancel
+        </button>
+
+        <button class="btn btn-primary" style="flex:2;" onclick="placeOrder()">
+          Confirm & Place
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="../assets/config.js"></script>
+  <script src="../assets/api.js"></script>
+
+  <script>
+
+    let cart = {},
+      addr = {},
+      paymentMode = 'qr',
+      uploadedScreenshot = '';
+    const fmt = n => Number(n).toLocaleString('en-IN');
+
+    try {
+      cart = JSON.parse(sessionStorage.getItem('drapehaus_cart') || '{}');
+    } catch (e) { }
+
+    try {
+      addr = JSON.parse(sessionStorage.getItem('drapehaus_address') || '{}');
+    } catch (e) { }
+
+    if (!Object.keys(cart).length)
+      window.location.href = '../index.html';
+
+    if (!Object.keys(addr).length)
+      window.location.href = 'address.html';
+
+    const cartItems = Object.values(cart);
+
+    // =========================
+    // SUBTOTAL
+    // =========================
+
+    const subtotal = cartItems.reduce(
+      (s, i) => s + i.qty * i.price,
+      0
+    );
+
+    // =========================
+    // DELIVERY CHARGES
+    // =========================
+
+    const deliveryCharges = {
+      "Hyderabad": 80,
+      "Jagityal": 80,
+      "Karimnagar": 80,
+      "Andhra Pradesh": 120,
+      "Warangal": 80
+    };
+
+    const customerCity = (addr.city || '').trim();
+
+    const deliveryCharge =
+      deliveryCharges[customerCity] !== undefined
+        ? deliveryCharges[customerCity]
+        : 150;
+
+    const total = subtotal + deliveryCharge;
+
+    // =========================
+    // UI VALUES
+    // =========================
+
+    document.getElementById('qrUpi').textContent =
+      CONFIG.UPI_ID + ' · ' + CONFIG.UPI_NAME;
+
+    document.getElementById('qrAmount').textContent =
+      '₹' + fmt(total);
+
+    document.getElementById('confirmTotal').textContent =
+      '₹' + fmt(total);
+
+    // =========================
+    // QR GENERATOR
+    // =========================
+
+    function generateQR(amount) {
+
+      const data =
+        `upi://pay?pa=${CONFIG.UPI_ID}&pn=${encodeURIComponent(CONFIG.UPI_NAME)}&am=${amount}&cu=INR`;
+
+      let seed = 0;
+
+      for (let i = 0; i < data.length; i++) {
+        seed = (seed * 31 + data.charCodeAt(i)) & 0xffffffff;
+      }
+
+      function rand() {
+        seed ^= seed << 13;
+        seed ^= seed >> 17;
+        seed ^= seed << 5;
+        return ((seed >>> 0) / 4294967296);
+      }
+
+      const cells = 21;
+      const cell = 166 / cells;
+
+      let rects = '';
+
+      const fp = (ox, oy) => {
+
+        rects += `<rect x="${ox * cell}" y="${oy * cell}" width="${7 * cell}" height="${7 * cell}" fill="#7A2D3B"/>`;
+
+        rects += `<rect x="${(ox + 1) * cell}" y="${(oy + 1) * cell}" width="${5 * cell}" height="${5 * cell}" fill="#fff"/>`;
+
+        rects += `<rect x="${(ox + 2) * cell}" y="${(oy + 2) * cell}" width="${3 * cell}" height="${3 * cell}" fill="#7A2D3B"/>`;
+      };
+
+      fp(0, 0);
+      fp(14, 0);
+      fp(0, 14);
+
+      for (let r = 0; r < cells; r++) {
+
+        for (let c = 0; c < cells; c++) {
+
+          const inFP =
+            (r < 8 && c < 8) ||
+            (r < 8 && c > 12) ||
+            (r > 12 && c < 8);
+
+          if (!inFP && rand() > 0.5) {
+
+            rects += `
+              <rect
+                x="${c * cell}"
+                y="${r * cell}"
+                width="${cell}"
+                height="${cell}"
+                fill="#7A2D3B"
+              />
+            `;
+          }
+        }
+      }
+
+      document.getElementById('qrFrame').innerHTML = `
+        <img 
+          src="../assets/images/QR.png"
+          alt="Payment QR"
+          style="
+            width:220px;
+            height:220px;
+            object-fit:contain;
+            border-radius:12px;
+          "
+        >
+      `;
+    }
+
+    generateQR(total);
+    // =========================
+    // PAYMENT SCREENSHOT
+    // =========================
+
+    document
+      .getElementById('paymentScreenshot')
+      .addEventListener('change', uploadScreenshot);
+
+    async function uploadScreenshot(e) {
+
+      const file = e.target.files[0];
+
+      if (!file) return;
+
+      showToast('Uploading screenshot...');
+
+      const fd = new FormData();
+
+      fd.append('file', file);
+      fd.append('upload_preset', CONFIG.CLOUDINARY_PRESET);
+
+      try {
+
+        const res = await fetch(
+          `https://api.cloudinary.com/v1_1/${CONFIG.CLOUDINARY_CLOUD}/image/upload`,
+          {
+            method: 'POST',
+            body: fd
+          }
+        );
+
+        const data = await res.json();
+
+        uploadedScreenshot = data.secure_url || '';
+
+        document.getElementById('uploadPreview').innerHTML = `
+      <img
+        src="${uploadedScreenshot}"
+        style="
+          width:140px;
+          border-radius:12px;
+          border:2px solid #eee;
+        "
+      >
+      <div style="
+        margin-top:8px;
+        color:green;
+        font-size:0.85rem;
+        font-weight:600;
+      ">
+        ✅ Screenshot Uploaded
+      </div>
+    `;
+
+        showToast('Screenshot uploaded');
+
+      } catch (err) {
+
+        showToast('Upload failed');
+      }
+    }
+    // =========================
+    // SUMMARY
+    // =========================
+
+    function renderSummary() {
+
+      document.getElementById('toggleTotalPill').textContent =
+        '₹' + fmt(total);
+
+      document.getElementById('summaryItems').innerHTML =
+        cartItems.map(i => `
+
+        <div class="summary-item">
+
+          <div>
+
+            <div class="si-name">
+              ${i.name}
+            </div>
+
+            ${i.size
+            ? `<span class="si-size-tag">${i.size}</span>`
+            : ''}
+
+            <div class="si-qty">
+              ₹${fmt(i.price)} × ${i.qty}
+            </div>
+
+          </div>
+
+          <span class="si-price">
+            ₹${fmt(i.qty * i.price)}
+          </span>
+
+        </div>
+
+      `).join('');
+
+      const itemCount =
+        cartItems.reduce((s, i) => s + i.qty, 0);
+
+      document.getElementById('summarySubtotals').innerHTML = `
+
+        <div class="subtotal-row">
+          <span>Items (${itemCount})</span>
+          <span>₹${fmt(subtotal)}</span>
+        </div>
+
+        <div class="subtotal-row">
+
+          <span>Delivery</span>
+
+          <span style="
+            ${deliveryCharge === 0
+          ? 'color:green;font-weight:700;'
+          : 'color:var(--wine);font-weight:700;'}
+          ">
+
+            ${deliveryCharge === 0
+          ? 'FREE'
+          : '₹' + fmt(deliveryCharge)}
+
+          </span>
+
+        </div>
+
+        <div class="subtotal-grand">
+
+          <span>Total Payable</span>
+
+          <span>₹${fmt(total)}</span>
+
+        </div>
+
+      `;
+
+      document.getElementById('addrMini').innerHTML = `
+        <strong>📍 Deliver to:</strong>
+        ${addr.fname} ${addr.lname},
+        ${addr.addr1},
+        ${addr.city},
+        ${addr.state} - ${addr.pin}
+        <br>
+        📞 ${addr.phone}
+      `;
+    }
+
+    renderSummary();
+
+    // =========================
+    // TOGGLE SUMMARY
+    // =========================
+
+    function toggleSummary() {
+
+      document
+        .getElementById('summaryBody')
+        .classList.toggle('open');
+    }
+
+    // =========================
+    // CONFIRM MODAL
+    // =========================
+
+    function showConfirm() {
+
+      document
+        .getElementById('confirmOverlay')
+        .classList.add('active');
+    }
+
+    function closeConfirm() {
+
+      document
+        .getElementById('confirmOverlay')
+        .classList.remove('active');
+    }
+
+    // =========================
+    // PLACE ORDER
+    // =========================
+    async function placeOrder() {
+
+      if (!uploadedScreenshot || uploadedScreenshot.trim() === '') {
+
+        showToast('Please upload payment screenshot');
+
+        return;
+      }
+
+      const btn = document.getElementById('confirmOrderBtn');
+
+      // SHOW LOADER
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Placing Order...';
+
+      try {
+
+        const payload = {
+
+          cart: cartItems,
+
+          address: addr,
+
+          subtotal,
+
+          deliveryCharge,
+
+          total,
+
+          paymentMethod: paymentMode.toUpperCase(),
+
+          paymentScreenshot: uploadedScreenshot
+        };
+
+        const result =
+          await API.placeOrder(payload);
+
+        if (!result.success) {
+
+          showToast(
+            result.error || 'Order failed'
+          );
+
+          // RESET BUTTON
+          btn.disabled = false;
+          btn.innerHTML = '✅ Confirm Order';
+
+          return;
+        }
+
+        sessionStorage.setItem(
+          'drapehaus_order',
+          JSON.stringify(result)
+        );
+
+        sessionStorage.removeItem(
+          'drapehaus_cart'
+        );
+
+        window.location.href =
+          'success.html';
+
+      } catch (e) {
+
+        showToast('Network error');
+
+        // RESET BUTTON
+        btn.disabled = false;
+        btn.innerHTML = '✅ Confirm Order';
+      }
+    }
+
+
+    // =========================
+    // TOAST
+    // =========================
+
+    function showToast(msg) {
+
+      const t =
+        document.getElementById('toast');
+
+      t.textContent = msg;
+
+      t.classList.add('show');
+
+      setTimeout(() => {
+        t.classList.remove('show');
+      }, 3000);
+    }
+
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Track Your Order — her.Era_Fashions</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ── PAGE SHELL ── */
+    body {
+      background: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .brand-logo {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      line-height: 1;
+    }
+
+    .track-wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 36px 20px 80px;
+    }
+
+    /* ── STEP BAR ── */
+    .step-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      color: var(--mid);
+    }
+
+    .step.done {
+      color: var(--rose);
+    }
+
+    .step.active {
+      color: var(--wine);
+      font-weight: 600;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      border: 1.5px solid currentColor;
+    }
+
+    .step-line {
+      width: 32px;
+      height: 2px;
+      background: var(--light);
+      margin: 0 3px;
+    }
+
+    /* ── SEARCH CARD ── */
+    .search-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .search-card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--wine);
+      margin-bottom: 6px;
+    }
+
+    .search-card-sub {
+      font-size: 0.82rem;
+      color: var(--mid);
+      margin-bottom: 24px;
+      line-height: 1.55;
+    }
+
+    .track-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .track-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--mid);
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .track-input {
+      width: 100%;
+      border: 1.5px solid var(--light);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--charcoal);
+      background: var(--cream);
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .track-input:focus {
+      border-color: var(--rose);
+      background: #fff;
+    }
+
+    .track-input.err {
+      border-color: var(--red);
+    }
+
+    .track-hint {
+      font-size: 0.71rem;
+      color: var(--mid);
+      margin-top: 4px;
+    }
+
+    .track-btn {
+      background: linear-gradient(135deg, var(--wine), var(--rose));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.18s, transform 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .track-btn:hover:not(:disabled) {
+      opacity: 0.88;
+      transform: translateY(-1px);
+    }
+
+    .track-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ── ERROR BOX ── */
+    .err-box {
+      background: #FADBD8;
+      border: 1.5px solid #f1948a;
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-size: 0.88rem;
+      color: #922b21;
+      line-height: 1.55;
+      display: none;
+      margin-top: 14px;
+    }
+
+    .err-box.show {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    /* ── RESULT CARD ── */
+    .result-wrap {
+      display: none;
+    }
+
+    .result-wrap.show {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ── ORDER HEADER ── */
+    .order-header {
+      background: linear-gradient(135deg, var(--wine) 0%, var(--rose) 100%);
+      border-radius: 18px;
+      padding: 24px 26px;
+      color: #fff;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .order-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .order-id-label {
+      font-size: 0.72rem;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      opacity: 0.75;
+      margin-bottom: 3px;
+      position: relative;
+    }
+
+    .order-id-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      position: relative;
+      margin-bottom: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    .order-meta-row {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+
+    .order-meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .order-meta-lbl {
+      font-size: 0.68rem;
+      opacity: 0.7;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .order-meta-val {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* ── STATUS PILL ── */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      position: absolute;
+      top: 24px;
+      right: 24px;
+    }
+
+    .sp-pending {
+      background: rgba(255, 249, 196, 0.95);
+      color: #7a5c00;
+    }
+
+    .sp-confirmed {
+      background: rgba(213, 245, 227, 0.95);
+      color: #1a7a40;
+    }
+
+    .sp-packed {
+      background: rgba(214, 234, 248, 0.95);
+      color: #1a6090;
+    }
+
+    .sp-shipped {
+      background: rgba(232, 218, 239, 0.95);
+      color: #6c3483;
+    }
+
+    .sp-delivered {
+      background: rgba(234, 250, 241, 0.95);
+      color: #1a7a40;
+    }
+
+    .sp-cancelled {
+      background: rgba(250, 219, 216, 0.95);
+      color: #c0392b;
+    }
+
+    .sp-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.5;
+        transform: scale(0.75);
+      }
+    }
+
+    .sp-delivered .sp-dot,
+    .sp-cancelled .sp-dot {
+      animation: none;
+    }
+
+    /* ── TIMELINE ── */
+    .timeline-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .timeline-card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      color: var(--wine);
+      margin-bottom: 22px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--light);
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+
+    .tl-step {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      position: relative;
+      padding-bottom: 28px;
+    }
+
+    .tl-step:last-child {
+      padding-bottom: 0;
+    }
+
+    /* Vertical connector line */
+    .tl-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 16px;
+      top: 34px;
+      width: 2px;
+      height: calc(100% - 34px);
+      background: var(--light);
+    }
+
+    .tl-step.done::after {
+      background: var(--rose);
+    }
+
+    .tl-step.active::after {
+      background: linear-gradient(to bottom, var(--rose), var(--light));
+    }
+
+    /* Circle dot */
+    .tl-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      position: relative;
+      z-index: 1;
+      transition: all 0.3s;
+    }
+
+    .tl-dot.done {
+      background: var(--rose);
+      color: #fff;
+      box-shadow: 0 0 0 4px rgba(201, 112, 90, 0.15);
+    }
+
+    .tl-dot.active {
+      background: var(--wine);
+      color: #fff;
+      box-shadow: 0 0 0 6px rgba(122, 45, 59, 0.15);
+      animation: glow 2s ease-in-out infinite;
+    }
+
+    .tl-dot.pending {
+      background: var(--light);
+      color: var(--mid);
+      border: 2px solid #ddd;
+    }
+
+    .tl-dot.cancelled {
+      background: #FADBD8;
+      color: var(--red);
+    }
+
+    @keyframes glow {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 6px rgba(122, 45, 59, 0.15);
+      }
+
+      50% {
+        box-shadow: 0 0 0 10px rgba(122, 45, 59, 0.08);
+      }
+    }
+
+    .tl-content {
+      flex: 1;
+      padding-top: 5px;
+    }
+
+    .tl-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--charcoal);
+      margin-bottom: 3px;
+    }
+
+    .tl-title.pending-text {
+      color: var(--mid);
+      font-weight: 500;
+    }
+
+    .tl-sub {
+      font-size: 0.78rem;
+      color: var(--mid);
+      line-height: 1.5;
+    }
+
+    .tl-eta {
+      display: inline-block;
+      margin-top: 6px;
+      background: var(--cream);
+      border: 1px solid var(--blush);
+      color: var(--wine);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 10px;
+    }
+
+    /* ── ITEMS CARD ── */
+    .items-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .items-card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      color: var(--wine);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--light);
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--light);
+      gap: 10px;
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-icon {
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    .item-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .item-size {
+      display: inline-block;
+      background: var(--blush);
+      color: var(--wine);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 5px;
+    }
+
+    .item-qty {
+      font-size: 0.76rem;
+      color: var(--mid);
+      margin-top: 2px;
+    }
+
+    .item-price {
+      font-weight: 700;
+      color: var(--wine);
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 2px solid var(--blush);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--wine);
+    }
+
+    /* ── PAYMENT INFO ── */
+    .payment-info {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .pay-chip {
+      background: var(--cream);
+      border: 1px solid var(--light);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      color: var(--charcoal);
+    }
+
+    .pay-chip strong {
+      color: var(--wine);
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 2px;
+    }
+
+    /* ── ETA BANNER ── */
+    .eta-banner {
+      background: linear-gradient(135deg, #f0f8ff, #e8f4fd);
+      border: 1.5px solid #aed6f1;
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 0.85rem;
+      color: #1a5276;
+      line-height: 1.6;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .eta-banner.delivered {
+      background: linear-gradient(135deg, #eafaf1, #d5f5e3);
+      border-color: #82e0aa;
+      color: #1a7a40;
+    }
+
+    .eta-banner.cancelled {
+      background: #fff5f5;
+      border-color: #f1948a;
+      color: #922b21;
+    }
+
+    .eta-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    /* ── ACTION BUTTONS ── */
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-track {
+      flex: 1;
+      padding: 13px 20px;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-primary-track {
+      background: linear-gradient(135deg, var(--wine), var(--rose));
+      color: #fff;
+    }
+
+    .btn-primary-track:hover {
+      opacity: 0.88;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost-track {
+      background: var(--cream);
+      border: 1.5px solid var(--blush);
+      color: var(--wine);
+    }
+
+    .btn-ghost-track:hover {
+      background: var(--blush);
+    }
+
+    /* ── WHATSAPP HELP ── */
+    .wa-help {
+      background: #e8f5e9;
+      border: 1.5px solid #a5d6a7;
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      text-decoration: none;
+      transition: background 0.18s;
+    }
+
+    .wa-help:hover {
+      background: #c8e6c9;
+    }
+
+    .wa-icon {
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+
+    .wa-text strong {
+      display: block;
+      font-size: 0.88rem;
+      color: #1b5e20;
+      margin-bottom: 2px;
+    }
+
+    .wa-text span {
+      font-size: 0.78rem;
+      color: #2e7d32;
+    }
+
+    /* ── LOADING STATE ── */
+    .track-loading {
+      display: none;
+      text-align: center;
+      padding: 40px 0;
+    }
+
+    .track-loading.show {
+      display: block;
+    }
+
+    .tl-spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid var(--blush);
+      border-top-color: var(--wine);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 14px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: var(--charcoal);
+      color: #fff;
+      padding: 11px 22px;
+      border-radius: 28px;
+      font-size: 0.88rem;
+      z-index: 9999;
+      transition: transform 0.3s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      background: var(--red);
+    }
+
+    @media(max-width: 600px) {
+      .track-wrap {
+        padding: 24px 14px 60px;
+      }
+
+      .order-header {
+        padding: 20px 18px 18px;
+      }
+
+      .status-pill {
+        position: static;
+        margin-bottom: 12px;
+        display: inline-flex;
+      }
+
+      .order-id-value {
+        font-size: 1.3rem;
+      }
+
+      .timeline-card,
+      .items-card {
+        padding: 18px;
+      }
+    }
+
+    /* MOBILE FIX */
+    @media (max-width: 600px) {
+
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        overflow: hidden;
+      }
+
+      .brand {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .brand-logo {
+        width: 48px;
+        height: 48px;
+      }
+
+      .logo {
+        font-size: 1.6rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .logo span {
+        font-size: 1.4rem;
+      }
+
+      .nav-right .btn {
+        padding: 8px 10px;
+        font-size: 0.72rem;
+        white-space: nowrap;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="brand">
+      <img src="../assets/images/her_era_logo_transparent.png" alt="Her Era Logo" class="brand-logo">
+      <a class="logo" href="../index.html">her.Era<span>_Fashions</span></a>
+    </div>
+    <div class="nav-right">
+      <a href="../index.html" class="btn btn-ghost btn-sm" style="text-decoration:none">← Back to Shop</a>
+    </div>
+  </nav>
+
+
+  <div class="track-wrap">
+
+    <!-- Step bar -->
+    <div class="step-bar">
+      <div class="step done">
+        <div class="step-num">✓</div>&nbsp;Order
+      </div>
+      <div class="step-line"></div>
+      <div class="step done">
+        <div class="step-num">✓</div>&nbsp;Payment
+      </div>
+      <div class="step-line"></div>
+      <div class="step active">
+        <div class="step-num">📍</div>&nbsp;Tracking
+      </div>
+    </div>
+
+    <!-- Search card -->
+    <div class="search-card">
+      <div class="search-card-title">🔍 Track Your Order</div>
+      <div class="search-card-sub">
+        Enter your Order ID (from your confirmation page or email) and your phone number to see live order status.
+      </div>
+
+      <div class="track-form">
+        <div>
+          <label class="track-label" for="inputOrderId">Order ID</label>
+          <input class="track-input" type="text" id="inputOrderId" placeholder="e.g. HE-MO4A030H" autocomplete="off"
+            autocapitalize="characters" oninput="clearInputErr(this)">
+          <div class="track-hint">You received this on the Order Confirmed page.</div>
+        </div>
+        <div>
+          <label class="track-label" for="inputPhone">Phone Number</label>
+          <input class="track-input" type="tel" id="inputPhone" placeholder="Enter the phone you used at checkout"
+            maxlength="14" oninput="clearInputErr(this)">
+          <div class="track-hint">Last 4 digits are used for verification — your privacy is protected.</div>
+        </div>
+
+        <button class="track-btn" id="trackBtn" onclick="doTrack()">
+          🔍 Track Order
+        </button>
+
+        <div class="err-box" id="errBox"></div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="track-loading" id="trackLoading">
+      <div class="tl-spinner"></div>
+      <div style="color:var(--mid);font-size:0.88rem">Fetching your order…</div>
+    </div>
+
+    <!-- Result -->
+    <div class="result-wrap" id="resultWrap">
+
+      <!-- Order header -->
+      <div class="order-header" id="orderHeader"></div>
+
+      <!-- ETA banner -->
+      <div id="etaBanner"></div>
+
+      <!-- Timeline -->
+      <div class="timeline-card" id="timelineCard"></div>
+
+      <!-- Items -->
+      <div class="items-card" id="itemsCard"></div>
+
+      <!-- WhatsApp help -->
+      <a id="waHelp" href="#" class="wa-help" target="_blank">
+        <div class="wa-icon">💬</div>
+        <div class="wa-text">
+          <strong>Need help with your order?</strong>
+          <span>Chat with us on WhatsApp — we reply within 2 hours</span>
+        </div>
+      </a>
+
+      <!-- Actions -->
+      <div class="action-row">
+        <button class="btn-track btn-ghost-track" onclick="resetSearch()">🔍 Track Another Order</button>
+        <button class="btn-track btn-primary-track" onclick="window.location.href='../index.html'">🛍️ Continue
+          Shopping</button>
+      </div>
+
+    </div><!-- /result-wrap -->
+
+  </div><!-- /track-wrap -->
+
+  <div class="toast" id="toast"></div>
+
+  <script src="../assets/config.js"></script>
+  <script>
+    // ================================================================
+    //  Order Tracking — her.Era_Fashions
+    // ================================================================
+
+    const WHATSAPP_NUMBER = '6300494062';
+
+    // ── TRACK ─────────────────────────────────────────────────────────
+    async function doTrack() {
+      const orderId = document.getElementById('inputOrderId').value.trim().toUpperCase();
+      const phone = document.getElementById('inputPhone').value.trim();
+
+      // Basic validation
+      if (!orderId) { markErr('inputOrderId'); showErr('Please enter your Order ID.'); return; }
+      if (!phone) { markErr('inputPhone'); showErr('Please enter your phone number.'); return; }
+      if (phone.replace(/\D/g, '').length < 4) { markErr('inputPhone'); showErr('Please enter a valid phone number.'); return; }
+
+      hideErr();
+      showLoading(true);
+      document.getElementById('trackBtn').disabled = true;
+      document.getElementById('resultWrap').classList.remove('show');
+
+      try {
+        const url = CONFIG.SCRIPT_URL + `?action=trackOrder&orderId=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(phone)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        showLoading(false);
+        document.getElementById('trackBtn').disabled = false;
+
+        if (!data.success) {
+          showErr(data.error || 'Order not found. Please check your details.');
+          return;
+        }
+
+        renderResult(data.order);
+
+      } catch (e) {
+        showLoading(false);
+        document.getElementById('trackBtn').disabled = false;
+        showErr('Could not connect. Please check your internet and try again.');
+      }
+    }
+
+    // ── RENDER RESULT ─────────────────────────────────────────────────
+    function renderResult(order) {
+      const statusClass = 'sp-' + order.status.toLowerCase();
+      const statusIcon = {
+        Pending: '⏳', Confirmed: '✅', Packed: '📦',
+        Shipped: '🚚', Delivered: '🎉', Cancelled: '❌'
+      }[order.status] || '📋';
+
+      // ── ORDER HEADER ──
+      document.getElementById('orderHeader').innerHTML = `
+    <div class="status-pill ${statusClass}">
+      <div class="sp-dot"></div> ${order.status}
+    </div>
+    <div class="order-id-label">Order ID</div>
+    <div class="order-id-value">${order.orderId}</div>
+    <div class="order-meta-row">
+      <div class="order-meta-item">
+        <div class="order-meta-lbl">Date</div>
+        <div class="order-meta-val">${order.date.slice(0, 10) || '—'}</div>
+      </div>
+      <div class="order-meta-item">
+        <div class="order-meta-lbl">Customer</div>
+        <div class="order-meta-val">${order.customerName || '—'}</div>
+      </div>
+      <div class="order-meta-item">
+        <div class="order-meta-lbl">City</div>
+        <div class="order-meta-val">${order.city || '—'}</div>
+      </div>
+      <div class="order-meta-item">
+        <div class="order-meta-lbl">Total</div>
+        <div class="order-meta-val">₹${Number(order.total).toLocaleString('en-IN')}</div>
+      </div>
+    </div>`;
+
+      // ── ETA BANNER ──
+      const etaClass = order.status === 'Delivered' ? 'delivered' : order.status === 'Cancelled' ? 'cancelled' : '';
+      document.getElementById('etaBanner').innerHTML = `
+    <div class="eta-banner ${etaClass}">
+      <div class="eta-icon">${statusIcon}</div>
+      <div>${order.eta}</div>
+    </div>`;
+
+      // ── TIMELINE ──
+      const stepSubtitles = {
+        Pending: 'We have received your order and are verifying your payment.',
+        Confirmed: 'Payment verified. Your order is being prepared.',
+        Packed: 'Your items are packed and labeled for dispatch.',
+        Shipped: 'Your parcel is out for delivery with the courier.',
+        Delivered: 'Your package has been delivered. Enjoy your new outfit! 💜',
+        Cancelled: 'This order has been cancelled.',
+      };
+      const stepIcons = { Pending: '⏳', Confirmed: '✅', Packed: '📦', Shipped: '🚚', Delivered: '🎉', Cancelled: '❌' };
+
+      const timelineHTML = order.timeline.map(step => {
+        const cls = step.done ? 'done' : step.active ? 'active' : step.label === 'Cancelled' ? 'cancelled' : 'pending';
+        const dotContent = step.done ? '✓' : step.active ? stepIcons[step.label] || '●' : step.label === 'Cancelled' ? '✕' : '○';
+        return `
+      <div class="tl-step ${cls}">
+        <div class="tl-dot ${cls}">${dotContent}</div>
+        <div class="tl-content">
+          <div class="tl-title ${step.pending ? 'pending-text' : ''}">${step.label}</div>
+          <div class="tl-sub">${step.active || step.done ? stepSubtitles[step.label] || '' : 'Upcoming'}</div>
+          ${step.active && !order.isCancelled && order.status !== 'Delivered'
+            ? `<span class="tl-eta">Current Status</span>` : ''}
+        </div>
+      </div>`;
+      }).join('');
+
+      document.getElementById('timelineCard').innerHTML = `
+    <div class="timeline-card-title">🚚 Shipment Progress</div>
+    <div class="timeline">${timelineHTML}</div>`;
+
+      // ── ITEMS ──
+      const itemsHTML = order.items.map(i => `
+    <div class="item-row">
+      <div class="item-left">
+        <div class="item-icon">👗</div>
+        <div>
+          <div class="item-name">
+            ${i.name}
+            ${i.size ? `<span class="item-size">${i.size}</span>` : ''}
+          </div>
+          <div class="item-qty">Qty: ${i.qty}</div>
+        </div>
+      </div>
+    </div>`).join('');
+
+      const payIconMap = { QR: '📱', UPI: '📱', COD: '💵', Card: '💳' };
+      const payIcon = payIconMap[order.payMethod] || '💳';
+
+      document.getElementById('itemsCard').innerHTML = `
+    <div class="items-card-title">🛍️ Items Ordered</div>
+    ${itemsHTML}
+    <div class="total-row">
+      <span>Total Paid</span>
+      <span>₹${Number(order.total).toLocaleString('en-IN')}</span>
+    </div>
+    <div class="payment-info">
+      <div class="pay-chip"><strong>Payment</strong>${payIcon} ${order.payMethod || '—'}</div>
+      <div class="pay-chip"><strong>Screenshot</strong>${order.screenshot === 'Uploaded' ? '✅ Uploaded' : '—'}</div>
+    </div>`;
+
+      // ── WHATSAPP LINK ──
+      const waMsg = `Hi her.Era_Fashions! I need help with my order ${order.orderId}. Status: ${order.status}.`;
+      document.getElementById('waHelp').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
+
+      // Show result
+      document.getElementById('resultWrap').classList.add('show');
+      document.getElementById('resultWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ── RESET ─────────────────────────────────────────────────────────
+    function resetSearch() {
+      document.getElementById('resultWrap').classList.remove('show');
+      document.getElementById('inputOrderId').value = '';
+      document.getElementById('inputPhone').value = '';
+      hideErr();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('inputOrderId').focus();
+    }
+
+    // ── UI HELPERS ────────────────────────────────────────────────────
+    function showLoading(on) {
+      document.getElementById('trackLoading').classList.toggle('show', on);
+    }
+    function showErr(msg) {
+      const el = document.getElementById('errBox');
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+    function hideErr() {
+      document.getElementById('errBox').classList.remove('show');
+    }
+    function markErr(id) {
+      document.getElementById(id).classList.add('err');
+    }
+    function clearInputErr(el) {
+      el.classList.remove('err');
+      hideErr();
+    }
+
+    // ── TOAST ─────────────────────────────────────────────────────────
+    let _tt;
+    function showToast(msg, type = '') {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.className = 'toast' + (type ? ' ' + type : '');
+      t.classList.add('show');
+      clearTimeout(_tt); _tt = setTimeout(() => t.classList.remove('show'), 2700);
+    }
+
+    // ── AUTO-FILL FROM URL PARAMS (e.g. from success page) ───────────
+    // If success.html redirects with ?orderId=HE-xxx&phone=9876543210
+    // the form fills itself and auto-tracks
+    (function autoFill() {
+      const params = new URLSearchParams(window.location.search);
+      const orderId = params.get('orderId');
+      const phone = params.get('phone');
+      if (orderId) document.getElementById('inputOrderId').value = orderId.toUpperCase();
+      if (phone) document.getElementById('inputPhone').value = phone;
+      if (orderId && phone) {
+        // Small delay so the page renders first
+        setTimeout(doTrack, 400);
+      }
+    })();
+  </script>
+
+</body>
+
+</html>
